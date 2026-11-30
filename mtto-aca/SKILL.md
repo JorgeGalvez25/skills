@@ -32,7 +32,20 @@ node "C:/Users/jorge/.claude/skills/mtto-comun/vtiger.js" caso TT#####
 - Si no queda claro a quién se asigna (VTiger lo tiene en Melissa Virtual u otra persona fuera del equipo y Jorge no lo dijo), pregúntalo.
 - Con varios casos, procesa cada uno por separado.
 
-## Paso 2 — Ejecutar
+## Paso 2 — Mover el caso en VTiger (con aprobación)
+
+Hazlo antes de ejecutar `aca.ps1` (y nunca en paralelo con `--confirmar`) para que, cuando no hay captura (`-Imagen`), la imagen generada desde VTiger ya muestre al desarrollador asignado y el estado actualizado en lugar de `Melissa Virtual`.
+
+Por omisión el cambio pasa a **Codificando**. Solo va a **Analizando** si la solicitud pide analizar primero (lo dice Jorge, los comentarios del caso en VTiger o el correo de la solicitud: busca el TT en `C:\Users\jorge\Dropbox\MTTO\ReportesMTTO\datos\correos_mtto.json`).
+
+```bash
+node "C:/Users/jorge/.claude/skills/mtto-comun/vtiger.js" mover TT##### codificando usuario="<Desarrollador>"
+```
+
+Sigue el flujo de `C:\Users\jorge\.claude\skills\vtiger\SKILL.md` (léelo): simula, muestra estatus actual → nuevo y asignado, espera el "sí" de Jorge y repite con `--confirmar`.
+Si el caso ya está en Codificando con ese colaborador, no hace falta moverlo. Si la API no permite el cambio desde el estatus actual, dilo y no insistas.
+
+## Paso 3 — Ejecutar
 
 ```powershell
 & 'C:\Users\jorge\.claude\skills\mtto-aca\scripts\aca.ps1' -TT TT107494 -Titulo 'TT107494 -EL TREBOL-PANEL CLIENTE-AÑADIR CAMPO FECHA DE PAGO REPORTE DE ABONOS' -Desarrollador 'Martin Reyes' [-Imagen '<ruta de la captura>']
@@ -56,17 +69,6 @@ Los colaboradores, sus correos y la copia salen de `C:\Users\jorge\.claude\skill
 
 - **`CambiosProceso.xlsm está abierto`:** pide a Jorge que lo guarde y lo cierre, y vuelve a correrlo.
 - **`TT##### ya está registrado`:** detente y pregúntale qué hacer (puede ser una reasignación). No modifiques el Excel por tu cuenta. Si te pide solo el correo, vuelve a correr con `-SoloCorreo`.
-
-## Paso 3 — Mover el caso en VTiger (con aprobación)
-
-Por omisión el cambio pasa a **Codificando**. Solo va a **Analizando** si la solicitud pide analizar primero (lo dice Jorge, los comentarios del caso en VTiger o el correo de la solicitud: busca el TT en `C:\Users\jorge\Dropbox\MTTO\ReportesMTTO\datos\correos_mtto.json`).
-
-```bash
-node "C:/Users/jorge/.claude/skills/mtto-comun/vtiger.js" mover TT##### codificando usuario="<Desarrollador>"
-```
-
-Sigue el flujo de `C:\Users\jorge\.claude\skills\vtiger\SKILL.md` (léelo): simula, muestra estatus actual → nuevo y asignado, espera el "sí" de Jorge y repite con `--confirmar`.
-Si el caso ya está en Codificando con ese colaborador, no hace falta moverlo. Si la API no permite el cambio desde el estatus actual, dilo y no insistas.
 
 ## Paso 4 — Entregar (en el chat, breve)
 
