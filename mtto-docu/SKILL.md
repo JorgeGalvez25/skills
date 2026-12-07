@@ -5,8 +5,10 @@ description: Estándar del departamento de mantenimiento para documentar una cor
 
 # Prompt estándar de documentación post-corrección (/mtto-docu)
 
-**Versión del estándar: 1.4 (16/10/2026)** · Responsable: jefe del departamento de mantenimiento.
+**Versión del estándar: 1.5 (06/12/2026)** · Responsable: jefe del departamento de mantenimiento.
 
+> Cambios de la 1.5: capturas automáticas opcionales con `/mtto-capturas` (pasos 3 y 4) y campo `imagen` en los pasos del detalle, que el generador inserta en lugar del marcador.
+>
 > Cambios de la 1.4: el paso 2 delega en subagentes las búsquedas mecánicas y el contexto de las unidades grandes, para ahorrar tokens.
 >
 > Cambios de la 1.3: parámetro `-Rama`; detección de código pendiente de versionar (paso 1.1); ticket origen de soporte obligatorio en la revisión interna de las correcciones; datos propuestos desde la sesión.
@@ -121,6 +123,7 @@ Reúne en **una sola** pregunta al desarrollador lo que no puedas obtener del c�
 | Script SQL | Hay cambio de BD sin `.sql` en el diff | Pedir la ruta |
 | Instalación | Algo del despliegue que el código no muestra | "Ninguna" |
 | Hallazgos de severidad Alta | Si el paso 2 encontró alguno | "¿Es intencional?" |
+| Capturas automáticas | Si el detalle muestra formularios Delphi 7 y existen `C:\Program Files (x86)\Borland\Delphi7\bin\dcc32.exe` y la skill `mtto-capturas` | "Sí, con datos simulados" |
 
 Si todo está claro, no preguntes y continúa.
 
@@ -153,11 +156,13 @@ Sigue `$STD\referencias\guia-redaccion-distribuidor.md` campo por campo, incluid
   "detalle": [
     { "opcionMenu": "Sistema >> Menú >> Opción",
       "configuracion": "opcional: variables/configuración propias de esta opción",
-      "pasos": [ { "texto": "Seleccionamos ...", "captura": "qué debe verse en la pantalla" } ] }
+      "pasos": [ { "texto": "Seleccionamos ...", "captura": "qué debe verse en la pantalla", "imagen": "opcional: ruta del PNG" } ] }
   ],
   "archivoSalida": "<carpeta destino>\\<nombre>.docx"
 }
 ```
+
+**Capturas automáticas** (si se aceptaron en el paso 3): antes de generar el .docx, ejecuta `/mtto-capturas` con la ruta del repo, el `tip` y este `informe.json`, y agrega a cada paso el campo `imagen` con la ruta del PNG que entregue. El generador inserta esas imágenes ajustadas al ancho de la página y deja el marcador amarillo solo en los pasos sin imagen (o cuya imagen no existe).
 
 Ejecuta:
 
@@ -207,7 +212,7 @@ Criterios obligatorios (así todos los documentos quedan iguales):
 Responde con este formato:
 
 1. **Documentos generados**: las dos rutas.
-2. **Capturas por pegar**: lista numerada de los marcadores amarillos `[CAPTURA: …]`. Cada uno se sustituye por la imagen y se borra el texto del marcador.
+2. **Capturas por pegar**: lista numerada de los marcadores amarillos `[CAPTURA: …]` que quedaron. Cada uno se sustituye por la imagen y se borra el texto del marcador. Si se insertaron capturas de `/mtto-capturas`, di cuántas y que muestran datos simulados: el desarrollador las revisa y puede sustituir cualquiera por una del sistema real.
 3. **Supuestos y pendientes** que debe confirmar, incluido el código pendiente de versionar que quedó justificado (repo, archivo y razón).
 4. **Hallazgos de severidad Alta**: una línea cada uno, con su `H#`.
 5. **Validación final** antes de entregar al distribuidor:
