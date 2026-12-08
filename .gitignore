@@ -10,9 +10,11 @@
 !/rfallos/
 !/rpdf/
 !/vtiger/
+!/vtiger-registro/
 
 # Dependencias (se reinstalan con npm install)
 node_modules/
+__pycache__/
 
 # Carpetas internas de Claude Code
 .trash/

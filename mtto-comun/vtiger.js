@@ -12,8 +12,8 @@
 //                                                    -> sin --confirmar solo muestra lo que haría
 //   node vtiger.js editar TT##### campo=valor [campo=...] [--confirmar]
 //                                                    -> corrige datos de registro (revise); sin --confirmar solo muestra lo que haría
-//   node vtiger.js registrar TT<soporte> titulo="CLIENTE-MÓDULO-DESCRIPCIÓN" descripcion="svn://..." [modulo=..] [solicitante=..] [campo=valor] [--confirmar] [--duplicar]
-//                                                    -> registra un Cambio de Proyectos desde su ticket de soporte; sin --confirmar solo muestra lo que haría
+//   node vtiger.js registrar TT<soporte> titulo="CLIENTE-MÓDULO-DESCRIPCIÓN" descripcion="svn://..." [tipo=fallo] [modulo=..] [solicitante=..] [campo=valor] [--confirmar] [--duplicar]
+//                                                    -> registra un Cambio (o un Fallo con tipo=fallo) de Proyectos desde su ticket de soporte; sin --confirmar solo muestra lo que haría
 const fs = require('fs');
 const crypto = require('crypto');
 const path = require('path');
@@ -291,11 +291,13 @@ async function editar(tt, campos, confirmar = false) {
   return res;
 }
 
-// Registra un Cambio de Proyectos a partir de su ticket de soporte (create y revise del título con el TT nuevo)
+// Registra un Cambio (o un Fallo con tipo=fallo) de Proyectos a partir de su ticket de soporte (create y revise del título con el TT nuevo)
 async function registrar(soporte, datos, confirmar = false, duplicar = false) {
   const [s] = await query(`SELECT * FROM HelpDesk WHERE ticket_no=${q(soporte.toUpperCase())}`);
   if (!s) throw new Error(`No existe el caso ${soporte}.`);
-  const { titulo, modulo, descripcion, solicitante, ...extra } = datos;
+  const { titulo, modulo, descripcion: desc, solicitante, tipo, ...extra } = datos;
+  const fallo = /^fallo$/i.test(tipo || '');
+  const descripcion = fallo && desc && !/\.docx$/i.test(desc.trim()) ? `${desc.trim()}.docx` : desc;
   if (!titulo || !descripcion) throw new Error('Faltan titulo= (sin el TT) y descripcion= (ruta svn de la solicitud).');
   const existentes = (await query(`SELECT ticket_no,ticket_title FROM HelpDesk WHERE cf_1275=${q(s.ticket_no)}`))
     .map(t => `${t.ticket_no} ${t.ticket_title}`);
@@ -311,9 +313,11 @@ async function registrar(soporte, datos, confirmar = false, duplicar = false) {
   const elemento = {
     ticket_title: `-${titulo.trim().replace(/^-/, '')}`, description: descripcion,
     parent_id: s.parent_id, contact_id: s.contact_id, ticket_company: s.ticket_company || 'I-Gas', cf_1661: s.cf_1661 || '0',
-    cf_1663: modulo || s.cf_1663, cf_751: 'Proyectos', cf_867: 'Cambio', cf_757: 'Cambio', cf_905: 'Mejora', cf_871: 'I-Gas',
-    cf_1086: 'Sin asignar', cf_1074: '1', ticketstatus: 'Open', ticketpriorities: 'Normal', ticketseverities: 'Minor',
-    ticketcategories: 'Poliza', ticket_classification: 'No reporta - Programable', cf_1405: 'General',
+    cf_1663: modulo || s.cf_1663, cf_751: 'Proyectos', cf_871: 'I-Gas', cf_1074: '1', ticketstatus: 'Open', ticketpriorities: 'Normal',
+    ticketseverities: 'Minor', ticketcategories: 'Poliza', cf_1405: 'General',
+    ...(fallo
+      ? { cf_867: 'Fallo', cf_757: 'Fallo', cf_1084: 'Sin asignar', ticket_classification: /^No reporta/.test(s.ticket_classification) ? s.ticket_classification : 'No reporta - Programable' }
+      : { cf_867: 'Cambio', cf_757: 'Cambio', cf_905: 'Mejora', cf_1086: 'Sin asignar', ticket_classification: 'No reporta - Programable' }),
     assigned_user_id: '19x64', cf_1275: s.ticket_no, caso_origen: s.id, cf_875: E.sinAcentos(sol).toUpperCase().trim(),
     cf_1710: yo ? yo.usuario : cfg().usuario, ...extra,
   };
