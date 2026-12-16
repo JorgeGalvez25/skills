@@ -19,6 +19,17 @@ Soporte manda un correo «Solicitud de Cambio TT#####» o «Solicitud de Mejora 
 
 Con varios TT, procesa cada uno por separado.
 
+## Solicitud interna (sin ticket de soporte)
+
+El ticket de soporte no es obligatorio cuando la solicitud es interna, sobre todo si la pide un colaborador de Mantenimiento por correo (p. ej. «Propuesta de ID de seguimiento: ...»). Estas solicitudes no traen TT ni ruta SVN. El flujo cambia así:
+
+- **Paso 1:** lee el correo con `correo.ps1 -Asunto '<parte del asunto>'`. No hay ticket que consultar.
+- **Paso 2:** el cliente es `IMAGENSOFT`, la descripción es la referencia del correo en mayúsculas y el solicitante (`cf_875`) es `JORGE GALVEZ`, como en los otros internos. El módulo se pregunta si no es claro.
+- **Pasos 2b y 2c:** no se revisan el TT, la ruta ni el SVN. Basta con que el correo diga con claridad qué se pide.
+- **Paso 3:** usa `registrar interno` en lugar de `TT<soporte>`. Toma la cuenta IMAGENSOFT y el contacto Jorge Orduño (`12x1694`), pone la categoría `Interno` y deja vacío el soporte (`cf_1275`). La descripción sigue el formato interno: `actividad de cambio con la descripción “<Descripción>”.` y, debajo, los requerimientos del correo. Si deriva de otro caso, agrega `caso_origen=TT#####`.
+- **Paso 5:** se omite (no hay Word ni SVN).
+- **Paso 6:** `correo.ps1 -Asunto '<parte del asunto>' -Folio TT<nuevo> -Nombre '<nombre>'`. El borrador lleva la ficha y va sin ruta SVN, para quien la pidió y con CC al resto del correo más Diana.
+
 ## Paso 0 — Sin TT: solicitudes pendientes
 
 Si Jorge no da un TT, busca las solicitudes recibidas en los últimos 3 días hábiles. Se cuentan desde las 00:00 del tercer día hábil antes de hoy, sin sábados ni domingos:
@@ -27,7 +38,7 @@ Si Jorge no da un TT, busca las solicitudes recibidas en los últimos 3 días h�
 & 'C:\Users\jorge\.claude\skills\vtiger-registro\scripts\correo.ps1' -Pendientes
 ```
 
-Devuelve `desde` y una solicitud por TT (`tt`, `fecha`, `de`, `tipo` cambio, mejora o fallo, `svn`, `respuesta`). Toma también los asuntos genéricos («Reporte de Caso», con el TT solo en la ruta) y las respuestas `RE:` de soporte; `respuesta` es la fecha de la última, de donde sale la `svn` (p. ej. la ruta corregida tras un borrador de correcciones). Si hay `respuesta`, léela con `-TT` antes de seguir: puede traer aclaraciones. Descarta las que ya tienen caso en VTiger, ya sea por el ticket de soporte o porque el TT de soporte aparece en la descripción (la ruta SVN lo lleva):
+Busca en la Bandeja de entrada y en la carpeta `Diana` del buzón (Diana ya no registra: manda las solicitudes para que las registre Jorge). Devuelve `desde` y una solicitud por TT (`tt`, `fecha`, `de`, `tipo` cambio, mejora o fallo, `svn`, `respuesta`). Toma también los asuntos genéricos («Reporte de Caso», con el TT solo en la ruta) y las respuestas `RE:` de soporte; `respuesta` es la fecha de la última, de donde sale la `svn` (p. ej. la ruta corregida tras un borrador de correcciones). Si hay `respuesta`, léela con `-TT` antes de seguir: puede traer aclaraciones. Descarta las que ya tienen caso en VTiger, ya sea por el ticket de soporte o porque el TT de soporte aparece en la descripción (la ruta SVN lo lleva):
 
 ```powershell
 node "C:/Users/jorge/.claude/skills/mtto-comun/vtiger.js" query "SELECT ticket_no,cf_1275 FROM HelpDesk WHERE cf_1275 IN('TT1','TT2')"
@@ -155,14 +166,27 @@ No inventes justificación ni versión. Si el archivo ya existe (`creado: false`
 Responde a todos sobre el correo de la solicitud y lo deja en Borradores, **sin enviarlo**. Va **Para** quien la pidió y en **CC** el resto del correo original, sin Jorge ni Enrique Leyva. El cuerpo sigue el formato de Diana:
 
 > Buen día José, (o «Buenas tardes» desde las 12:00)
-> Envío solicitud de mejora con el siguiente folio: TT#####   *(o «de cambio» o «de fallo», según el asunto)*
+> Se registró solicitud de cambio con el siguiente folio: TT#####   *(«de fallo» en fallos; las mejoras también dicen «de cambio»)*
+> ficha del caso en tabla *(la del Paso 7, sin liga; la arma `vtiger.js ficha TT#####`)*
 > svn://... *(la ruta, en azul; en fallos con `.docx`)*
 > firma de Jorge *(la agrega Outlook al responder; el script no la escribe)*
 
 Si ya había un borrador de ese folio, lo reemplaza.
 
-## Paso 7 — Entregar (en el chat, breve)
+## Paso 7 — Entregar (en el chat)
 
-TT nuevo y título, liga de VTiger, ruta completa del Word (o «ya existía»), que el borrador quedó en Outlook listo para revisar y enviar, y la ruta del log. Recuérdale a Jorge que suba el Word al SVN. La asignación la pide él aparte con `/mtto-aca`.
+Solo la ficha del caso (`vtiger.js ficha TT#####`) y, debajo, la ruta SVN de la solicitud si la hay (en fallos, con `.docx`); sin pendientes, log ni recordatorios:
 
-**Fallo:** en lugar de la ruta del Word, di si el reporte de caso de soporte ya está en el SVN local; no hay Word que subir. La asignación del fallo la hace él aparte (`/vtiger` `en-proceso` y el correo «REVISIÓN DE FALLO»).
+> **TT##### registrado** · [Abrir en VTiger](<liga>)
+>
+> | Campo | Valor |
+> |---|---|
+> | Título | TT##### -CLIENTE-MÓDULO-DESCRIPCIÓN |
+> | Tipo | Cambio · Mejora *(Fallo · P1–P4 en fallos; «(interno)» en internos)* |
+> | Cuenta / contacto | <cuenta> / <contacto> |
+> | Módulo | <Módulo de VTiger> |
+> | Solicitante | <cf_875> *(en internos, «(pidió <nombre>)»)* |
+> | Soporte / origen | TT<soporte> / TT<origen> *(solo los que haya; sin renglón si no hay ninguno)* |
+> | Estatus | Sin asignar *(sin mencionar a Melissa Virtual)* |
+>
+> svn://...
