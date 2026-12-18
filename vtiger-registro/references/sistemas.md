@@ -12,7 +12,7 @@ Se lee en el Paso 2c para decidir si un reporte de fallo trae lo suficiente y qu
 - **Nombre de archivo copiado.** Ya se vio `20211612_TT43297` con otro cliente, y fechas imposibles como 20261409. Es una inconsistencia del Paso 2b.
 - **No es fallo.** Una solicitud de capacitación, un requerimiento o una decisión del cliente (por ejemplo, redondear el IVA a su orden de compra) registrada como fallo se le comenta a Jorge. No se pide evidencia para eso.
 - **Datos sensibles.** Si el texto trae contraseñas (SMTP, SYSDBA, AnyDesk, usuario web del cliente), pide que se quiten del documento y que el acceso vaya en el campo de acceso remoto. Nunca las copies al borrador.
-- **Acceso y bases:** el acceso remoto suele ser AnyDesk, y las bases de respaldo están en `\\192.168.0.2\VersionesWin\WorkDir\<usuario>\...`.
+- **Acceso, bases y ejemplos en red:** el acceso remoto suele ser AnyDesk, y las bases de respaldo, capturas o archivos de ejemplo que no vienen incrustados en el Word suelen ponerse en `\\192.168.0.2\VersionesWin\WorkDir\<usuario>\...` (verificar que la ruta exista y revisar los archivos antes de evaluar el contenido).
 
 ## Cuando algo NO ocurre
 
