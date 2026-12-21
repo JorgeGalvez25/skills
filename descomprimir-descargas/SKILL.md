@@ -1,5 +1,6 @@
 ---
 name: descomprimir-descargas
+model: sonnet
 description: Espera a que termine la descarga de un archivo comprimido (RAR, ZIP, 7z, tar.gz, partes .part1.rar/.r00/.z01/.001, o ZIP que trae RAR dentro), sin importar el origen (navegador, JDownloader, IDM, FDM, qBittorrent, uTorrent, aria2...) ni la carpeta destino; lo descomprime con WinRAR, borra los comprimidos y deja solo el contenido. Usar cuando digan "/descomprimir-descargas", "tengo una descarga en proceso", "cuando termine de descargar descomprimes", "monitorea la descarga", "descomprime y borra los rar", "deja solo lo importante" o mencionen que están bajando un comprimido con cualquier gestor.
 argument-hint: "[archivo o carpeta opcional] [contraseña opcional]"
 ---

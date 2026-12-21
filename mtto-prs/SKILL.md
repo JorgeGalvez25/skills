@@ -1,5 +1,6 @@
 ---
 name: mtto-prs
+model: sonnet
 description: Lista los pull requests pendientes (activos) de Azure DevOps en la organización igasmxproyectos, primero los de Mantenimiento (autor del equipo o revisores MTTO) y luego los de otros equipos, con TT, repo, ramas, autor, días abiertos, votos, conflictos y liga. Solo lectura. Usar cuando digan "/mtto-prs", "qué PR hay pendientes", "lista los pull request abiertos", "PR sin revisar", "qué PR tiene Saulo" o pregunten por los PR de un TT.
 argument-hint: "[filtro opcional: TT, colaborador, repo o proyecto]"
 ---
